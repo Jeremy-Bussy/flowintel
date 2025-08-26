@@ -59,6 +59,10 @@ class TemplateCase(CommonAbstract, FilteringAbstract):
             if custom_tag:
                 self.add_custom_tag(custom_tag, case_template.id)
 
+        db.session.query(Case_Template_Connector_Instance).filter_by(case_template_id=case_template.id).delete()
+        if 'connector_instances' in form_dict:
+            CommonModel.add_connector_instances_to_case_template(case_template.id, form_dict['connector_instances'])
+
         cp = 1
         for tid in form_dict["tasks"]:
             case_task_template = Case_Task_Template(
@@ -153,6 +157,10 @@ class TemplateCase(CommonAbstract, FilteringAbstract):
         template.title=form_dict["title"]
         template.description=form_dict["description"]
         template.time_required = form_dict["time_required"]
+
+        db.session.query(Case_Template_Connector_Instance).filter_by(case_template_id=cid).delete()
+        if 'connector_instances' in form_dict:
+            CommonModel.add_connector_instances_to_case_template(cid, form_dict['connector_instances'])
 
         self._edit(form_dict, cid)
 
@@ -278,6 +286,16 @@ class TemplateCase(CommonAbstract, FilteringAbstract):
         )
 
         db.session.add(case_org)
+        db.session.commit()
+
+        ## Case Connector Instance
+        for connector_instances in case_template.to_json()['connector_instances']:
+            c_c_i = Case_Connector_Instance(
+                case_id=case.id,
+                instance_id=connector_instances['instance']['id'],
+                identifier=connector_instances['identifier']
+            )
+            db.session.add(c_c_i)
         db.session.commit()
 
         task_case_template = CommonModel.get_task_by_case(cid)

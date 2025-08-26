@@ -466,7 +466,8 @@ class Case_Template(db.Model):
                                                     .where(Cluster.id==Case_Template_Galaxy_Tags.cluster_id).all()]
         json_dict["custom_tags"] = [custom_tag.to_json() for custom_tag in Custom_Tags.query.join(Case_Template_Custom_Tags, Case_Template_Custom_Tags.custom_tag_id==Custom_Tags.id)\
                                                     .where(Case_Template_Custom_Tags.case_template_id==self.id).all()]
-
+        json_dict["connector_instances"] = [connector_instance.to_json() for connector_instance in Case_Template_Connector_Instance.query.filter(Case_Template_Connector_Instance.case_template_id==self.id).all()]
+        
 
         return json_dict
     
@@ -481,7 +482,6 @@ class Case_Template(db.Model):
         json_dict["tags"] = [tag.download() for tag in Tags.query.join(Case_Template_Tags, Case_Template_Tags.tag_id==Tags.id).filter_by(case_id=self.id).all()]
         json_dict["clusters"] = [cluster.download() for cluster in Cluster.query.join(Case_Template_Galaxy_Tags, Case_Template_Galaxy_Tags.template_id==self.id)\
                                                     .where(Cluster.id==Case_Template_Galaxy_Tags.cluster_id).all()]
-
 
         return json_dict
     
@@ -833,6 +833,21 @@ class Task_Connector_Instance(db.Model):
     task_id = db.Column(db.Integer, index=True)
     instance_id = db.Column(db.Integer, index=True)
     identifier = db.Column(db.String)
+
+
+class Case_Template_Connector_Instance(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    case_template_id = db.Column(db.Integer, index=True)
+    connector_instance_id = db.Column(db.Integer, index=True)
+    identifier = db.Column(db.String)
+
+    def to_json(self):
+        return {
+            "id": self.id, 
+            "case_template_id": self.case_template_id,
+            "instance": Connector_Instance.query.filter_by(id=self.connector_instance_id).first().to_json(),
+            "identifier": self.identifier
+        }
 
 
 class User_Connector_Instance(db.Model):

@@ -143,6 +143,9 @@
                     <div style="color: red;">{{form.tasks.errors[0] | safe}}</div>
                 {%endif%}
             </div>
+
+            <add_connector_instances :type_object="'case_template'">
+            </add_connector_instances>
             
             {{form.submit(class='btn btn-primary')}}
         </form>
@@ -154,8 +157,12 @@
 <script type="module">
     const { createApp, onMounted, ref} = Vue
     import {message_list} from '/static/js/toaster.js'
+    import add_connector_instances from '/static/js/templating/add_connector_instances.js'
     createApp({
         delimiters: ['[[', ']]'],
+        components: {
+            add_connector_instances
+        },
         setup() {
             const taxonomies = ref([])
             const tags_list = ref([])

@@ -118,6 +118,15 @@
         </div>
     </div>
 
+    <templateconnectors v-if="case_template"
+        :template_connectors_list="case_template_connectors_list"
+        :all_connectors_list="all_connectors_list"
+        :is_case="true"
+        :object_id="case_template.id"
+        :cases_info="case_template"
+        @case_connectors="(msg) => fetch_case_template_connectors()"
+        @task_connectors="">
+    </templateconnectors>
     <hr>
 
     <div v-if="case_template.description">
@@ -203,16 +212,18 @@
 {% block script %}
     <script type="module">
         const { createApp, ref, computed, onMounted, nextTick } = Vue
+        import templateconnectors from '/static/js/templating/TemplateConnectors.js'
         import task_template from '/static/js/templating/task_template.js'
         import {display_toast, message_list} from '/static/js/toaster.js'
         
         createApp({
             delimiters: ['[[', ']]'],
             components: {
-                task_template
+                task_template,
+                templateconnectors
             },
             setup() {
-                const case_template = ref()
+                const case_template = ref(null)
                 const tasks_list = ref(null)
                 const selected_tab = ref("main")
 
@@ -222,6 +233,9 @@
 
                 const md = window.markdownit()			// Library to Parse and display markdown
 		        md.use(mermaidMarkdown.default)			// Use mermaid library
+                
+                const case_template_connectors_list = ref([])
+                const all_connectors_list = ref([])
 
                 async function fetch_case_template() {
                     const res = await fetch(
@@ -241,6 +255,28 @@
                     tasks_list.value = loc["tasks"]
                 }
                 fetchTasks()
+
+                async function fetch_case_template_connectors(){
+                    const res = await fetch("/templating/"+ window.location.pathname.split("/").slice(-1) +"/get_case_template_connector_instances")
+                    if(await res.status==404 ){
+                        display_toast(res)
+                    }else{
+                        let loc = await res.json()
+                        case_template_connectors_list.value = loc["connector_instances"]
+                    }
+                }
+                fetch_case_template_connectors()
+                
+                async function fetch_connectors(){
+                    const res = await fetch("/case/get_connectors")
+                    if(await res.status==404 ){
+                        display_toast(res)
+                    }else{
+                        let loc = await res.json()
+                        all_connectors_list.value = loc["connectors"]
+                    }
+                }
+                fetch_connectors()
 
                 async function delete_case(case_template_id){
                     const res = await fetch("/templating/delete_case/"+case_template_id)
@@ -390,6 +426,8 @@
                     message_list,
                     case_template,
                     tasks_list,
+                    case_template_connectors_list,
+                    all_connectors_list,
                     selected_tab,
                     note_editor_render,
                     edit_mode,
@@ -401,6 +439,7 @@
 
                     edit_note,
                     save_note_case,
+                    fetch_case_template_connectors,
 
 
                     getTextColor,

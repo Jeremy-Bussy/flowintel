@@ -48,6 +48,9 @@
         >
         </edition_select>
 
+        <add_connector_instances :type_object="'case_template'">
+        </add_connector_instances>
+
         <div style="margin-top: 10px;">
             <button class="btn btn-primary" @click="submit_form()">Save</button>
         </div>
@@ -60,10 +63,12 @@
     const { createApp, onMounted, nextTick, ref} = Vue
     import {message_list} from '/static/js/toaster.js'
     import edition_select from '/static/js/case/edition_select.js'
+    import add_connector_instances from '/static/js/templating/add_connector_instances.js'
     createApp({
         delimiters: ['[[', ']]'],
         components: {
-            edition_select
+            edition_select,
+            add_connector_instances
         },
         setup() {
             const selected_tags = ref([])
